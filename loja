@@ -1,0 +1,146 @@
+import { useState } from "react";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { ShoppingCart } from "lucide-react";
+import { motion } from "framer-motion";
+
+const produtosMock = [
+  { id: 1, nome: "Camiseta Oversized Black", preco: 99.9 },
+  { id: 2, nome: "Calça Cargo Street", preco: 179.9 },
+  { id: 3, nome: "Jaqueta Premium Royal", preco: 299.9 },
+];
+
+const tamanhos = ["P", "M", "G", "GG"];
+
+export default function Loja() {
+  const [carrinho, setCarrinho] = useState([]);
+  const [tamanhoSelecionado, setTamanhoSelecionado] = useState({});
+
+  const selecionarTamanho = (produtoId, tamanho) => {
+    setTamanhoSelecionado({ ...tamanhoSelecionado, [produtoId]: tamanho });
+  };
+
+  const adicionarCarrinho = (produto) => {
+    const tamanho = tamanhoSelecionado[produto.id];
+    if (!tamanho) return alert("Selecione um tamanho");
+
+    setCarrinho([...carrinho, { ...produto, tamanho }]);
+  };
+
+  const finalizarWhatsApp = () => {
+    const itens = carrinho
+      .map(p => `- ${p.nome} (Tam: ${p.tamanho})`)
+      .join("%0A");
+    const mensagem = `Olá, quero comprar:%0A${itens}`;
+    window.open(`https://wa.me/5511975117841?text=${mensagem}`, "_blank");
+  };
+
+  return (
+    <div className="min-h-screen bg-black text-white">
+      {/* Banner Premium */}
+      <div className="h-72 flex flex-col items-center justify-center bg-gradient-to-b from-black to-zinc-900">
+        <motion.img
+          src="/logo.png"
+          className="w-32 h-32 rounded-full shadow-2xl"
+          initial={{ scale: 0.8, opacity: 0 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ duration: 0.8 }}
+        />
+        <motion.h1
+          className="text-5xl font-bold text-yellow-400 mt-4"
+          initial={{ y: 20, opacity: 0 }}
+          animate={{ y: 0, opacity: 1 }}
+          transition={{ delay: 0.3 }}
+        >
+          Royal Storee
+        </motion.h1>
+      </div>
+
+      <div className="p-6">
+        <header className="flex justify-between items-center mb-8">
+          <a href="https://instagram.com/royalstoree" target="_blank" className="text-yellow-400 hover:underline">
+            @royalstoree
+          </a>
+          <h2 className="text-2xl font-semibold">Coleção Streetwear</h2>
+          <div className="flex items-center gap-2">
+            <ShoppingCart />
+            <span>{carrinho.length}</span>
+          </div>
+        </header>
+
+        <div className="grid md:grid-cols-3 gap-6">
+          {produtosMock.map((produto) => (
+            <motion.div
+              key={produto.id}
+              whileHover={{ scale: 1.05 }}
+              transition={{ duration: 0.2 }}
+            >
+              <Card className="bg-zinc-900 rounded-2xl shadow-xl">
+                <CardContent className="p-4 grid gap-3">
+                  <img
+                    src="https://images.unsplash.com/photo-1520975922284-9a9b5a9c9c3b"
+                    className="h-48 w-full object-cover rounded-xl"
+                  />
+
+                  <h2 className="text-lg font-semibold">{produto.nome}</h2>
+
+                  <p className="text-yellow-400 font-bold">
+                    R$ {produto.preco.toFixed(2)}
+                  </p>
+
+                  {/* Tamanhos */}
+                  <div className="flex gap-2">
+                    {tamanhos.map((t) => (
+                      <button
+                        key={t}
+                        onClick={() => selecionarTamanho(produto.id, t)}
+                        className={`px-3 py-1 rounded-lg border transition ${
+                          tamanhoSelecionado[produto.id] === t
+                            ? "bg-yellow-400 text-black"
+                            : "border-gray-500 hover:border-yellow-400"
+                        }`}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+
+                  <Button
+                    className="bg-yellow-400 text-black hover:bg-yellow-300"
+                    onClick={() => adicionarCarrinho(produto)}
+                  >
+                    Adicionar
+                  </Button>
+                </CardContent>
+              </Card>
+            </motion.div>
+          ))}
+        </div>
+
+        {/* Carrinho */}
+        <div className="mt-10 bg-zinc-900 p-6 rounded-2xl">
+          <h2 className="text-2xl font-bold mb-4">Carrinho</h2>
+          {carrinho.length === 0 ? (
+            <p className="text-gray-400">Seu carrinho está vazio</p>
+          ) : (
+            <>
+              <ul className="mb-4">
+                {carrinho.map((item, index) => (
+                  <li key={index}>
+                    {item.nome} - Tam: {item.tamanho}
+                  </li>
+                ))}
+              </ul>
+              <Button
+                className="bg-green-500 hover:bg-green-400"
+                onClick={finalizarWhatsApp}
+              >
+                Finalizar no WhatsApp
+              </Button>
+            </>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
